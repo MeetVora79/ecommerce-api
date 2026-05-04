@@ -8,12 +8,6 @@ import { adminOnly } from "../middleware/adminMiddleware.js";
 
 const router = express.Router();
 
-router.get("/home", protect, (req, res) => {
-  res.send("Hello User✌️");
-});
-router.get("/admin", protect, adminOnly, (req, res) => {
-  res.send("Hello Admin✌️");
-});
 router.get("/login", (req, res) => {
   res.send("This is Login page");
 });

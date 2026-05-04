@@ -5,6 +5,7 @@ import connectDB from "./config/db.js";
 import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
+import homeRoutes from "./routes/home.js";
 import productRoutes from "./routes/product.js";
 import cartRoutes from "./routes/cart.js";
 import orderRoutes from "./routes/order.js";
@@ -41,6 +42,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/user", userRoutes);
+app.use("/api/home", homeRoutes);
 app.use("/api/product", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/order", orderRoutes);
