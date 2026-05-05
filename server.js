@@ -37,7 +37,7 @@ const authLimiter = rateLimit({
 app.use(limiter);
 
 app.get("/", (req, res) => {
-  res.send("Server is Running 😊");
+  res.send("🚀 API is running. Use /api routes to access endpoints. 😊");
 });
 
 app.use("/api/auth", authLimiter, authRoutes);
