@@ -38,10 +38,26 @@ router.post("/create", protect, async (req, res) => {
 
 // GET /api/order/myorders - get orders of logged in user
 router.get("/myorders", protect, async (req, res) => {
-  const orders = await Order.find({ user: req.user.id }).populate(
-    "items.product",
-  );
-  res.json(orders);
+  const { status, page = 1, limit = 10 } = req.query;
+  let query = { user: req.user.id };
+  if (status) {
+    query.status = status;
+  }
+  const skip = (page - 1) * limit;
+
+  const orders = await Order.find(query)
+    .populate("items.product")
+    .skip(skip)
+    .limit(Number(limit));
+
+  const total = await Order.countDocuments(query);
+
+  res.json({
+    total,
+    page: Number(page),
+    pages: Math.ceil(total / limit),
+    orders,
+  });
 });
 
 // GET /api/order/:id - get order details (only owner or admin)
@@ -58,8 +74,41 @@ router.get("/:id", protect, async (req, res) => {
 
 // Admin: Get All Orders (GET /api/order) - only admin can access
 router.get("/", protect, adminOnly, async (req, res) => {
-  const orders = await Order.find().populate("user").populate("items.product");
-  res.json(orders);
+  try {
+    const { status, page = 1, limit = 5, sort } = req.query;
+
+    let query = {};
+
+    if (status) {
+      query.status = status;
+    }
+
+    const skip = (page - 1) * limit;
+
+    let sortOption = {};
+    if (sort === "newest") sortOption.createdAt = -1;
+    if (sort === "oldest") sortOption.createdAt = 1;
+    if (sort === "price") sortOption.totalPrice = 1;
+    if (sort === "-price") sortOption.totalPrice = -1;
+
+    const orders = await Order.find(query)
+      .populate("user")
+      .populate("items.product")
+      .sort(sortOption)
+      .skip(skip)
+      .limit(Number(limit));
+
+    const total = await Order.countDocuments(query);
+
+    res.json({
+      total,
+      page: Number(page),
+      pages: Math.ceil(total / limit),
+      orders,
+    });
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
 });
 
 // Admin: Update Order Status (PUT /api/order/:id) - only admin can update
